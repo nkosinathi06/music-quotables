@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lyric Quote Maker</title>
+<meta name="claude:search" content="Music-Quotables is a lyric quote card maker for social media. Open a YouTube video’s thumbnail, add it as the cover background, paste lyrics, tap the lines to quote and save the card as an image. Dark, music-player look.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Fraunces:ital,wght@1,600&family=Caveat:wght@600&family=Bebas+Neue&family=Pacifico&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f1eef8;--panel:#fff;--ink:#1b1530;--line:#d3cce6;--accent:#6a2fd0;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#120d22;--panel:#1e1735;--ink:#f3efff;--line:#3d3261;--accent:#c7a6ff;--on:#1b1030}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#120d22;--panel:#1e1735;--ink:#f3efff;--line:#3d3261;--accent:#c7a6ff;--on:#1b1030}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:920px;margin:auto;padding:16px;display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start}
+h1{grid-column:1/-1;margin:0;font-size:2rem}
+section{background:var(--panel);border-radius:20px;padding:16px}
+label{display:block;margin:14px 0 6px;font-weight:800}
+textarea,input,select,button,.btn{box-sizing:border-box;width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px}
+a{color:var(--accent)}
+#lines button{margin-bottom:6px;text-align:left}
+#lines button[aria-pressed=true],#save{background:var(--accent);color:var(--on);font-weight:800}
+#save{margin-top:14px}
+canvas,#out{display:block;width:100%;max-height:75vh;object-fit:contain}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root,:root:not([data-theme=light]){--bg:#dfe7ff;--panel:#fff;--ink:#1d1240;--line:#1d1240;--accent:#ffd23f;--on:#1d1240}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#171040;--panel:#261b5e;--ink:#fff;--line:#9d8cf0}}
+:root[data-theme=dark]{--bg:#171040;--panel:#261b5e;--ink:#fff;--line:#9d8cf0}
+body{font-family:Fredoka,system-ui,sans-serif;background:radial-gradient(color-mix(in srgb,var(--line) 22%,transparent) 2px,transparent 3px) 0 0/22px 22px,var(--bg)}
+header{grid-column:1/-1;display:flex;align-items:center;gap:12px}
+header svg{width:68px;height:68px;flex:none}
+h1{font-size:clamp(1.5rem,7vw,2.4rem);font-weight:700}
+section{border:3px solid var(--line);box-shadow:6px 6px 0 var(--line)}
+textarea,input,select,button{border:2px solid var(--line)}
+button{cursor:pointer;box-shadow:0 4px 0 var(--line);margin-bottom:4px}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+:focus-visible{outline:3px solid #ff4f8b;outline-offset:2px}
+#save{font-size:1.2rem;font-weight:700}
+canvas,#out{border-radius:14px}
+a{color:var(--ink);font-weight:700}
+#load{position:fixed;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:18px;background:#4b2bbf;color:#fff;font-size:1.6rem;font-weight:700;transition:opacity .4s,visibility .4s;animation:bye 0s 5s forwards}
+#load svg{width:150px;height:150px;animation:hop .8s ease-in-out infinite alternate}
+#load.done{opacity:0;visibility:hidden}
+.eq{display:flex;gap:8px;height:40px;align-items:flex-end}
+.eq i{width:10px;height:100%;border-radius:5px;background:#ffd23f;transform-origin:bottom;animation:eq .5s ease-in-out infinite alternate}
+.eq i:nth-child(2n){animation-delay:-.3s;background:#ff6fa3}
+.eq i:nth-child(3n){animation-delay:-.15s;background:#5ee6d0}
+@keyframes hop{to{transform:translateY(-16px) rotate(5deg)}}
+@keyframes eq{from{transform:scaleY(.25)}}
+@keyframes bye{to{visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#load svg,.eq i{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 100 100"><path d="M50 6C25 6 7 23 7 45c0 12 5 22 14 29l-5 20 23-12q5 1 11 1c25 0 43-17 43-38S75 6 50 6Z" fill="#ff6fa3" stroke="#1d1240" stroke-width="5" stroke-linejoin="round"/><ellipse cx="36" cy="39" rx="7" ry="9" fill="#1d1240"/><ellipse cx="64" cy="39" rx="7" ry="9" fill="#1d1240"/><circle cx="38" cy="36" r="2.5" fill="#fff"/><circle cx="66" cy="36" r="2.5" fill="#fff"/><path d="M34 56q16 20 32 0Z" fill="#fff" stroke="#1d1240" stroke-width="4" stroke-linejoin="round"/><path d="M13 45C12 4 88 4 87 45" fill="none" stroke="#ffd23f" stroke-width="7"/><rect x="4" y="36" width="15" height="25" rx="7" fill="#ffd23f" stroke="#1d1240" stroke-width="4"/><rect x="81" y="36" width="15" height="25" rx="7" fill="#ffd23f" stroke="#1d1240" stroke-width="4"/></symbol></svg>
+<div id="load" role="status"><svg aria-hidden="true"><use href="#logo"/></svg>Music-Quotables<div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
+<main>
+<header><svg aria-hidden="true"><use href="#logo"/></svg><h1>Music-Quotables</h1></header>
+<section id="view"><canvas id="c" aria-label="Quote card preview"></canvas><button id="save">Save image</button><p id="msg" role="status"></p></section>
+<section>
+<label for="u">YouTube link</label><input id="u" type="url" placeholder="https://youtu.be/…">
+<p id="thumb">Paste a link to get its thumbnail.</p>
+<label for="f">Cover image</label><input id="f" type="file" accept="image/*">
+<label for="l">Lyrics</label><textarea id="l" rows="5" placeholder="Paste lyrics, one line per row"></textarea>
+<div id="lines" aria-label="Tap up to 3 lines to quote"></div>
+<label for="a">Artist name</label><input id="a">
+<label for="s">Song name</label><input id="s">
+<label for="m">Time in the song</label><input id="m" placeholder="1:23">
+<label for="t">Font</label><select id="t"><option value="italic 600 {s}px Fraunces, serif">Classic italic</option><option value="800 {s}px 'Bricolage Grotesque', sans-serif">Bold modern</option><option value="400 {s}px 'Bebas Neue', Impact, sans-serif">Tall poster</option><option value="600 {s}px Caveat, cursive">Handwritten</option><option value="400 {s}px Pacifico, cursive">Retro script</option><option value="400 {s}px 'Special Elite', monospace">Typewriter</option></select>
+<label for="k">Text color</label><input id="k" type="color" value="#ffffff" style="height:48px">
+<button id="match" type="button" style="margin-top:8px">Match cover: opposite color</button><button id="same" type="button" style="margin-top:8px">Match cover: similar color</button><p id="note" role="status" style="margin:6px 0 0"></p>
+<label for="z">Size</label><select id="z"><option value="1350">Portrait post</option><option value="1080">Square post</option><option value="1920">Story or status</option></select>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id),c=$('c'),x=c.getContext('2d');
+let cover=null,picked=[],rows=[],dl=null;
+function wrap(text,w){const out=[];let l='';for(const word of text.split(/\s+/)){const n=l?l+' '+word:word;if(l&&x.measureText(n).width>w){out.push(l);l=word}else l=n}out.push(l);return out}
+function fill(img,X,Y,W,H){const k=Math.max(W/img.width,H/img.height),w=W/k,h=H/k;x.drawImage(img,(img.width-w)/2,(img.height-h)/2,w,h,X,Y,W,H)}
+function reset(){const o=$('out');if(o){o.remove();c.hidden=false;$('msg').textContent=''}}
+function draw(){
+reset();const H=+$('z').value;c.width=1080;c.height=H;
+if(cover){fill(cover,0,0,1080,H)}else{const g=x.createLinearGradient(0,0,1080,H);g.addColorStop(0,'#3a1c71');g.addColorStop(1,'#d76d77');x.fillStyle=g;x.fillRect(0,0,1080,H)}
+const s0=x.createLinearGradient(0,0,0,H);s0.addColorStop(0,'rgba(10,5,20,.35)');s0.addColorStop(1,'rgba(10,5,20,.82)');x.fillStyle=s0;x.fillRect(0,0,1080,H);
+const text=picked.length?picked.map(i=>rows[i]).join(' / '):'Your lyric goes here';
+let s=96,lines;do{x.font=$('t').value.replace('{s}',s);lines=wrap('“'+text+'”',900);s-=4}while((lines.length*s*1.3>H*.6||lines.some(l=>x.measureText(l).width>900))&&s>24);
+const lh=(s+4)*1.25,bottom=H-190;x.fillStyle=$('k').value;x.textBaseline='alphabetic';x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=18;
+lines.forEach((l,i)=>x.fillText(l,90,bottom-(lines.length-1-i)*lh,900));
+const time=$('m').value.trim();if(time){x.font='800 40px "Bricolage Grotesque", sans-serif';x.textAlign='right';x.fillText('▶ '+time,990,110,400);x.textAlign='left'}
+const by=[$('a').value.trim(),$('s').value.trim()].filter(Boolean).join('  |  ');if(by){x.fillRect(90,H-135,70,6);x.font='500 38px "Bricolage Grotesque", sans-serif';x.fillText(by,90,H-75,900)}
+x.shadowBlur=0}
+$('l').oninput=()=>{rows=$('l').value.split('\n').map(r=>r.trim()).filter(r=>r&&!r.startsWith('['));picked=[];$('lines').textContent='';
+rows.forEach((r,i)=>{const b=document.createElement('button');b.textContent=r;b.setAttribute('aria-pressed','false');b.onclick=()=>{const at=picked.indexOf(i);if(at>-1)picked.splice(at,1);else if(picked.length<3)picked.push(i);else{$('msg').textContent='Pick up to 3 lines.';return}picked.sort((m,n)=>m-n);b.setAttribute('aria-pressed',String(at<0));draw()};$('lines').append(b)});draw()};
+$('u').oninput=()=>{const m=$('u').value.match(/(?:youtu\.be\/|[?&]v=|shorts\/)([\w-]{11})/),p=$('thumb'),at=$('u').value.match(/[?&](?:t|start)=(\d+)s?(?:&|$)/);if(at){$('m').value=Math.floor(at[1]/60)+':'+String(at[1]%60).padStart(2,'0');draw()}p.textContent=m?'':'Paste a link to get its thumbnail.';if(!m)return;const a=document.createElement('a');a.href=`https://img.youtube.com/vi/${m[1]}/hqdefault.jpg`;a.target='_blank';a.rel='noopener';a.textContent='Open the thumbnail';p.append(a,', save it, then add it below.')};
+$('f').onchange=()=>{const file=$('f').files[0];if(!file)return;const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{cover=i;draw()};i.onerror=()=>$('msg').textContent='That image couldn’t be opened. Try a JPG or PNG.';i.src=r.result};r.readAsDataURL(file)};
+$('a').oninput=$('s').oninput=$('m').oninput=$('z').onchange=draw;
+$('k').oninput=()=>{$('note').textContent='';draw()};
+const pick=turn=>{if(!cover){$('note').textContent='Add a cover image first.';return}
+const t=document.createElement('canvas');t.width=t.height=32;const y=t.getContext('2d');y.drawImage(cover,0,0,32,32);const d=y.getImageData(0,0,32,32).data;let p=0,q=0;
+for(let i=0;i<d.length;i+=4){p+=2*d[i]-d[i+1]-d[i+2];q+=Math.sqrt(3)*(d[i+1]-d[i+2])}
+const gray=Math.hypot(p,q)/1024<12,h=gray?48:(Math.atan2(q,p)*180/Math.PI+turn)%360;
+const hex=n=>{const k=(n+h/30)%12,v=.78-.198*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(v*255).toString(16).padStart(2,'0')};
+$('k').value='#'+hex(0)+hex(8)+hex(4);draw();$('note').textContent=gray?'This cover has little color, so I chose a warm gold.':turn===540?'Picked a color opposite the cover’s main tone.':'Picked a color similar to the cover’s main tone.'};
+$('match').onclick=()=>pick(540);$('same').onclick=()=>pick(360);
+$('t').onchange=()=>{draw();if(document.fonts)document.fonts.load($('t').value.replace('{s}',40)).then(draw,draw)};
+draw();
+if(document.fonts)Promise.all([document.fonts.load('italic 600 40px Fraunces'),document.fonts.load('500 40px "Bricolage Grotesque"')]).then(draw,draw);
+if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>dl=d);
+$('save').onclick=()=>c.toBlob(async b=>{
+if(dl){try{await dl.save({filename:'music-quotables.png',data:b});$('msg').textContent='Image saved.'}catch(e){$('msg').textContent='The image wasn’t saved. Tap Save image to try again.'}return}
+if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='music-quotables.png';a.click();$('msg').textContent='Image saved.';return}
+reset();const im=new Image();im.id='out';im.alt='Finished quote card';im.src=c.toDataURL();c.hidden=true;c.after(im);$('msg').textContent='Press and hold the card to save it.'},'image/png');
+setTimeout(()=>$('load').classList.add('done'),1800);
+</script>
+</body>
+</html>
